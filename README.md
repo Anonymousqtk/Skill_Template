@@ -16,6 +16,7 @@ Kho chứa các skill file (quy tắc thiết kế, bảo mật, cấu trúc d�
 | `website-design` | Quy tắc thiết kế website (màu sắc, typography, layout, component, a11y) |
 | `security-best-practices` | Checklist bảo mật OWASP Top 10:2025 + ASVS 5.0.0 |
 | `microservice-react-rust-postgres` | Cấu trúc microservice React + Rust + PostgreSQL |
+| `migration-react-rust-to-angular-spring` | Kế hoạch migration tăng dần từ React + Rust sang Angular + Spring Boot (contract-first, strangler, parity/data/cutover) |
 | `cicd-devops` | Pipeline CI/CD, Docker, deploy, rollback, môi trường, secret, quét bảo mật |
 | `testing-qa` | Tiêu chí kiểm thử: unit, integration, contract, E2E, performance, a11y, coverage |
 | `api-contract-design` | Thiết kế hợp đồng API: REST, OpenAPI, versioning, pagination, định dạng lỗi, idempotency |

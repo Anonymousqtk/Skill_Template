@@ -16,6 +16,7 @@ Danh sách toàn bộ skill files được quản lý bởi Kilo Agent Manager.
 | **website-design** | Thiết kế website tối giản, đẹp, chuyên nghiệp, hiện đại (màu sắc, typography, layout, component, a11y, hiệu ứng) | design | stable | `.kilo/skills/website-design/SKILL.md` |
 | **security-best-practices** | Checklist bảo mật OWASP Top 10:2025 + ASVS 5.0.0 cho React + Rust + PostgreSQL microservice | security | stable | `.kilo/skills/security-best-practices/SKILL.md` |
 | **microservice-react-rust-postgres** | Cấu trúc chuẩn microservice: ReactJS (Vite) + Rust (Axum/Actix) + PostgreSQL, bảo mật, CI/CD | architecture | stable | `.kilo/skills/microservice-react-rust-postgres/SKILL.md` |
+| **migration-react-rust-to-angular-spring** | Kế hoạch migration tăng dần từ ReactJS + Rust sang Angular + Spring Boot: contract-first, strangler, parity/data/cutover | architecture | stable | `.kilo/skills/migration-react-rust-to-angular-spring/SKILL.md` |
 | **cicd-devops** | Pipeline CI/CD, Docker, deploy, rollback, môi trường, secret, quét bảo mật | devops | stable | `.kilo/skills/cicd-devops/SKILL.md` |
 | **testing-qa** | Tiêu chí kiểm thử: unit, integration, contract, E2E, performance, a11y, coverage | testing | stable | `.kilo/skills/testing-qa/SKILL.md` |
 | **api-contract-design** | Thiết kế hợp đồng API: REST, OpenAPI, versioning, pagination, định dạng lỗi, idempotency | api | stable | `.kilo/skills/api-contract-design/SKILL.md` |

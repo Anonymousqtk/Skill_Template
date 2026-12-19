@@ -1,0 +1,13 @@
+{
+  "id": "migration-react-rust-to-angular-spring",
+  "name": "Migration ReactJS + Rust → Angular + Spring Boot",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "architecture",
+  "appliesTo": ["fullstack", "backend", "frontend", "infra"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["security-best-practices", "api-contract-design", "microservice-react-rust-postgres"],
+  "conflictsWith": [],
+  "tags": ["migration", "strangler-fig", "angular", "spring-boot", "java", "rust", "react", "postgres", "parity", "contract"]
+}
