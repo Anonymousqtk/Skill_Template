@@ -1,0 +1,13 @@
+{
+  "id": "microservice-java-spring-boot",
+  "name": "Microservice Java Spring Boot",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "architecture",
+  "appliesTo": ["fullstack", "backend", "infra"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["security-best-practices", "api-contract-design"],
+  "conflictsWith": [],
+  "tags": ["microservice", "java", "spring-boot", "spring-cloud", "gateway", "architecture", "structure"]
+}
