@@ -8,7 +8,7 @@ Không mặc định tách microservice cho CRUD nhỏ/monolith. Bắt đầu mo
 
 Giả định: monorepo hoặc polyrepo; SPA React (không SSR mặc định); PostgreSQL mỗi service một schema/db; gateway là điểm vào ngoài TLS. Nếu cần SSR/GraphQL/real-time, ghi rõ ngoại lệ và đánh giá lại.
 
-Chi tiết bảo mật theo `.kilo/skills/security-best-practices/SKILL.md`; file này giữ cấu trúc stack, quy tắc code, metrics, checklist triển khai. Khi xung đột: security skill thắng cho control; file này thắng cho layout/naming stack.
+Chi tiết bảo mật xem `.kilo/skills/security-best-practices/SKILL.md`; API hợp đồng xem `api-contract-design`; PostgreSQL migration/xem `data-migration-postgres`; tối ưu SQL xem `data-analysis-evaluation-sql`; observability xem `monitoring-observability`; CI/CD xem `cicd-devops`; testing xem `testing-qa`; i18n xem `frontend`. File này giữ cấu trúc stack, quy tắc code, metrics, checklist triển khai. Khi xung đột: security skill thắng cho control; file này thắng cho layout/naming stack.
 
 ## Nguyên tắc và mặc định
 
@@ -151,47 +151,9 @@ File/module Rust: `snake_case`; ưu tiên `foo.rs` thay `foo/mod.rs` khi không 
 
 ## Tiêu chuẩn bảo mật (bắt buộc)
 
-Ánh xạ đầy đủ theo OWASP Top 10:2025 và ASVS 5.0.0 nằm ở `.kilo/skills/security-best-practices/SKILL.md`. Mức ASVS mặc định: L1 baseline, L2 cho app đăng nhập/dữ liệu cá nhân/ghi dịch vụ, L3 cho high-assurance.
+Toàn bộ kiểm soát bảo mật (OWASP Top 10:2025, ASVS 5.0.0, mã hóa, authz, secret, supply chain…) nằm tại `.kilo/skills/security-best-practices/SKILL.md`. Mức ASVS mặc định: L1 baseline, L2 cho app đăng nhập/dữ liệu cá nhân/ghi dịch vụ, L3 cho high-assurance. Không lặp lại nội dung bảo mật ở skill này.
 
-| Yêu cầu | Công cụ/Crate | Vị trí |
-|---------|--------------|--------|
-| ASVS 5.0.0 + Top 10:2025 | CSV/JSON chính thức, checklist | Toàn hệ thống |
-| Hash mật khẩu | `argon2` (Argon2id) | adapters/security |
-| JWT signing/verify | `jsonwebtoken` (allowlist alg, `exp`/`nbf`/`iss`/`aud`/`sub`, `kid`) | adapters/security, gateway middleware |
-| Refresh token rotation/revocation | Token opaque + Redis/DB hash + reuse detection | auth-service |
-| MFA/brute force | TOTP/WebAuthn + `tower-governor`/Redis | auth-service/Gateway |
-| CSRF (cookie auth) | SameSite + CSRF token/double-submit | Gateway/auth |
-| OAuth2/OIDC (tuỳ chọn) | `oauth2` + PKCE; client credentials cho service-to-service | adapters/security |
-| SQL injection | `sqlx` (prepared statements/bind) | adapters/persistence |
-| Input validation | `validator` + `serde` | adapters/http |
-| CORS giới hạn origin | `tower-http` cors (không `*` với credentials) | Gateway + services |
-| Rate limiting | `tower-governor` / Redis, theo IP/route/account/tenant | Gateway |
-| Security headers/CSP | Nginx/CDN + `tower-http` | Gateway/frontend |
-| TLS/HTTPS | Nginx (TLS 1.2+, 1.3 ưu tiên), cert/rotate | infra/nginx |
-| Secret management/rotation | Vault/Docker secrets/cloud secret manager + rotation runbook | infra/all |
-| Audit/trace/alert logging | `tracing` + `opentelemetry`, redaction, audit event, correlation ID | Mọi service |
-| Error handling generic | `AppError` mapping, không lộ stack/path | adapters/http |
-| Service-to-service authn/authz | mTLS hoặc JWT scope/audience; gateway inject identity qua mTLS; không tin header client | Gateway/services |
-| Tenant/RLS | tenant ID server-side, RLS/schema separation, test IDOR/tenant | services/DB |
-| Upload/SSRF/webhook | size/type/MIME, storage ngoài webroot, AV, egress allowlist, block private/metadata, webhook signature/replay | integrations/gateway |
-| Supply chain/SBOM/scan | `cargo-audit`/`cargo-deny`, `npm audit`, Trivy, gitleaks, SBOM | CI/CD |
-| Container hardening | Non-root, read-only, drop caps, scan | Dockerfile/infra |
-| Secret rotation/incident | Rotation runbook, break-glass, incident response, forensic log | infra/security |
-
-### Ánh xạ bắt buộc theo Top 10:2025
-
-- **A01 Broken Access Control:** authz server-side theo resource + action, default deny; test IDOR/tenant/role; CORS không phải authz; SSRF allowlist và chặn private/metadata; chặn internal admin endpoint.
-- **A02 Security Misconfiguration:** hardening, tắt debug/defaults/directory listing, security headers, CORS explicit allowlist, TLS, cloud IAM least privilege, admin bảo vệ (VPN/MFA), config as code, scan image/config.
-- **A03 Software Supply Chain Failures:** dependency pin/lockfile/SBOM/scan + CI least privilege, private registry/proxy, checksum/provenance, signed artifact, build isolation.
-- **A04 Cryptographic Failures:** Argon2id/AEAD/secret manager + TLS, không ECB/hash yếu, encrypt PII at rest/backups, constant-time compare, không crypto trong client.
-- **A05 Injection:** parameterized SQL/CSP/tránh `dangerouslySetInnerHTML`, output encoding, DOMPurify allowlist, escape shell/header, tắt XXE/external entity, không deserialize untrusted theo native format.
-- **A06 Insecure Design:** threat model + idempotency/anti-automation, abuse cases, upload limit, business logic abuse, privacy/minimization.
-- **A07 Authentication Failures:** session rotation/PKCE/refresh rotation, MFA, brute force backoff có đạo đức, reset token single-use/hashed/short TTL, credential stuffing detection.
-- **A08 Software or Data Integrity Failures:** signed artifact/trusted build, CI/CD integrity, immutable infra, không load code không tin, verify update.
-- **A09 Security Logging and Alerting Failures:** audit/redaction không log secret/PII, retention, tamper-evident, alert/responder.
-- **A10 Mishandling of Exceptional Conditions:** fail closed/timeout/circuit breaker/error generic, test failure path, không fail open.
-
-Lưu artifact: threat model -> `security/threat-models/`; mapping/checklist ASVS -> `security/asvs/`, `security/checklists/`; SBOM -> `security/sbom/`; cấu hình CI gate -> `security/ci/`; chính sách CORS/rate limit/password/secret rotation -> `security/policies/`.
+Lưu artifact: threat model -> `security/threat-models/`; ASVS checklist -> `security/asvs/`, `security/checklists/`; SBOM -> `security/sbom/`; CI gate -> `security/ci/`; chính sách -> `security/policies/`.
 
 ## Quy tắc chỉ số mã nguồn (code metrics)
 
@@ -288,7 +250,7 @@ Pattern khuyến nghị: Repository, Dependency Injection/Composition Root, Use 
 - Testing: Vitest + React Testing Library + MSW cho unit/integration; Playwright cho E2E luồng quan trọng; axe/a11y; coverage theo rủi ro.
 - A11y: semantic HTML, label, keyboard, focus, ARIA chỉ khi cần, contrast; mục tiêu WCAG 2.2 AA.
 - Performance: code splitting/lazy, bundle analyzer, tối ưu ảnh, tránh memo vô căn cứ; production source map không public.
-- i18n: nếu đa ngôn ngữ dùng i18n library, không hard-code text; locale cho date/number/currency.
+- i18n: nếu đa ngôn ngữ dùng i18n library, không hard-code text; locale cho date/number/currency. Cấu trúc const/i18n xem skill `frontend`.
 - Build/env: chỉ `VITE_*` là public; không secret; validate env theo mode; source map/artifact theo môi trường.
 
 ### Quy tắc đặt tên ReactJS/TypeScript
@@ -308,30 +270,11 @@ Pattern khuyến nghị: Repository, Dependency Injection/Composition Root, Use 
 
 ### JSON API
 
-- Key JSON: `camelCase`; query parameter cũng `camelCase` cho nhất quán (nếu team đã dùng snake_case toàn hệ thống thì giữ, không trộn).
-- Thời gian: ISO 8601 UTC (`...Z` hoặc offset rõ); ID: UUID/string ổn định; money: string decimal + currency; enum: string ổn định, không đổi nghĩa.
-- Null vs omitted: ghi rõ schema; pagination envelope hoặc header theo convention; sorting/filtering/idempotency key có định nghĩa.
-- Lỗi: format thống nhất (khuyến nghị RFC 7807 `application/problem+json`), không lộ chi tiết nội bộ; có correlation ID.
-- Version: `/v1` hoặc header theo policy; deprecation có thời hạn; content-type/charset đúng.
+Quy tắc định dạng JSON (camelCase, ISO 8601 UTC, tiền tệ, phân trang, lỗi RFC 7807, versioning, idempotency) xem chi tiết tại `.kilo/skills/api-contract-design/SKILL.md`. Không lặp lại nội dung hợp đồng API ở skill này.
 
 ## PostgreSQL
 
-| Item | Quy tắc | Ví dụ |
-|------|---------|-------|
-| Table | `snake_case`, số ít | `users`, `orders` |
-| Column | `snake_case` | `user_id`, `created_at` |
-| Primary key | `pk_<table>` | `pk_users_id` |
-| Foreign key | `fk_<child>_<parent>` | `fk_orders_users` |
-| Unique | `uq_<table>_<columns>` | `uq_users_email` |
-| Check | `ck_<table>_<rule>` | `ck_users_age_range` |
-| Index | `idx_<table>_<columns>`; composite theo thứ tự dùng; partial thêm `_partial` | `idx_users_email_verified` |
-| Migration file | `<timestamp>_<description>.sql` | `20260101000001_create_users.sql` |
-
-- Kiểu dữ liệu: `timestamptz` cho thời gian (UTC); `numeric` cho money + currency; `uuid` cho public ID; `text` + check cho chuỗi dài; `jsonb` có kiểm soát, không thay thế schema; enum type vs lookup table chọn theo dùng đổi/yêu cầu kiểm soát.
-- Audit/soft delete: `created_at`, `updated_at`, `deleted_at` (nếu dùng); soft delete cần policy/index và query consistency; không dùng timestamp của client làm nguồn sự thật.
-- Migration: versioned, review lock/backward compatibility, expand-contract cho zero-downtime; không destructive trong cùng deploy với code cũ; test up/down; chạy riêng khỏi app boot.
-- DB/security: role/DB riêng theo service, không superuser, GRANT tối thiểu, schema riêng; TLS tới DB; RLS/tenant isolation nếu multi-tenant; backup mã hóa + PITR, test restore định kỳ.
-- Performance: index theo truy vấn thật, composite/partial phù hợp, `EXPLAIN`, tránh N+1, connection pool giới hạn, monitor/vacuum/analyze, isolation/deadlock có retry.
+Quy tắc đặt tên bảng/cột/index, migration versioned, connection pool, backup/PITR xem `.kilo/skills/data-migration-postgres/SKILL.md`; tối ưu truy vấn, `EXPLAIN ANALYZE`, index xem `.kilo/skills/data-analysis-evaluation-sql/SKILL.md`. Quy tắc bảo mật DB (role least privilege, RLS, TLS, encryption) xem `security-best-practices`. Không lặp lại nội dung database ở skill này.
 
 ## Môi trường chạy local
 

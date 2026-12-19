@@ -236,8 +236,10 @@ Signature idea gợi ý: chọn **một** trong ba hướng — (1) hero typogra
 
 ## Đa ngôn ngữ / i18n
 
-- Mọi chuỗi hiển thị ra người dùng đưa vào i18n key; không hard-code, không nối chuỗi bằng dấu cộng; dùng ICU/pluralization cho số lượng, ngày, giờ, tiền tệ.
-- Cấu trúc const đa ngôn ngữ và helper `t()`/`useT()` xem chi tiết tại skill `frontend`.
+Mọi chuỗi hiển thị ra người dùng đưa vào i18n key; không hard-code, không nối chuỗi bằng dấu cộng; dùng ICU/pluralization cho số lượng, ngày, giờ, tiền tệ.
+
+Cấu trúc const đa ngôn ngữ và helper `t()`/`useT()` xem chi tiết tại skill `frontend` (bao gồm `lang`/`dir`, RTL, language switcher, hreflang, font đa ngôn ngữ). Skill này chỉ tập trung mặt trực quan i18n (RTL, `dir`/`lang`, font, hreflang, language switcher UI, contrast).
+
 - Chuẩn bị cho **mở rộng 20–40%** (tiếng Đức/Thụy Sĩ có thể dài hơn); không fix height cho container chữ, cho button wrap, tránh chữ đè.
 - Dùng `lang` và `dir` đúng; CSS logical properties: `margin-inline-start`, `padding-inline`, `inset-inline-start`, `text-align: start`. RTL phải mirror layout/navigation/icon theo ngữ cảnh, không chỉ đảo text.
 - Language switcher: hiển thị tên ngôn ngữ bằng ngôn ngữ đó (`Tiếng Việt`, `English`, `العربية`), không dùng cờ làm ngôn ngữ (cờ = quốc gia). Nếu cần region, tách language/region rõ ràng.

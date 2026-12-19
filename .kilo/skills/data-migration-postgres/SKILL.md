@@ -38,6 +38,10 @@ Chỉ sử dụng SQLite/file-local, không có PostgreSQL, hoặc chưa có mô
 ### Migration schema
 
 - Mỗi migration là file SQL độc lập, đặt tên theo timestamp (`YYYYMMDDHHMMSS_mo_ta.sql`).
+- Mỗi file migration phải khai báo đầy đủ thông tin trong header comment:
+  - `version`: tên phiên bản migration (ví dụ: `003`, `20261219080000`).
+  - `mô tả`: mô tả ngắn gọn mục đích migration (ví dụ: `tạo view v_provinces`).
+  - `hành động`: `up` (áp dụng) và `down` (rollback).
 - Mỗi migration phải có cặp `up` (áp dụng) và `down` (rollback) trong cùng file hoặc file riêng.
 - Kiểm tra migration trên staging trước production; không migration thủ công trên production.
 - Migration không phá vỡ dữ liệu (không xóa cột/bảng đang dùng mà chưa chuẩn bị dịch vụ).
@@ -62,15 +66,13 @@ Chỉ sử dụng SQLite/file-local, không có PostgreSQL, hoặc chưa có mô
 - Kiểm tra PITR định kỳ trên môi trường staging.
 - Không dùng PITR thay thế cho backup logical (pg_dump) — hai phương pháp bổ sung nhau.
 
-### PostgreSQL vận hành (sâu hơn)
+### PostgreSQL vận hành
 
-- Index: b-tree cho cột where/join, GiST/GIN cho full-text/jsonb, partial index cho điều kiện cố định.
-- Truy vấn chậm: `EXPLAIN ANALYZE`, `auto_explain`, theo dõi `pg_stat_statements`.
-- Vacuum/analyze định kỳ, tránh table bloat và xóa tuple chết.
 - Connection pool: Rust `sqlx`/`tokio-postgres` pool với `max_size` phù hợp, không vượt quá `max_connections` PostgreSQL.
 - Partitioning cho bảng lớn (time-based partitioning).
 - Monitoring DB: connections, cache hit ratio, dead tuples, replication lag (nếu có replica).
 - Xử lý conflict/deadlock: retry transaction, tránh transaction dài.
+- Tối ưu truy vấn chi tiết (`EXPLAIN ANALYZE`, index, N+1) xem skill `data-analysis-evaluation-sql`.
 
 ### Data migration (dữ liệu, không chỉ schema)
 
@@ -82,6 +84,7 @@ Chỉ sử dụng SQLite/file-local, không có PostgreSQL, hoặc chưa có mô
 ## Checklist áp dụng
 
 - [ ] Mỗi thay đổi schema có file migration versioned (up/down).
+- [ ] File migration có header comment: `version`, `mô tả`, `hành động` (up/down).
 - [ ] Migration được kiểm thử trên staging trước production.
 - [ ] Không migrate tự động khi ứng dụng boot.
 - [ ] Backup full định kỳ và lưu offsite.
@@ -105,6 +108,7 @@ Chỉ sử dụng SQLite/file-local, không có PostgreSQL, hoặc chưa có mô
 - Không bật PITR/WAL archive, chỉ khôi phục được đến thời điểm backup cuối.
 - Lưu secret/password trực tiếp trong migration SQL.
 - Chạy backfill dữ liệu lớn trong giờ cao điểm mà không kiểm tra.
+- Migration file thiếu header comment (`version`, `mô tả`, `hành động`).
 
 ## Mẫu nhanh
 
@@ -117,6 +121,10 @@ Tên file migration:
 Nội dung migration (up/down):
 
 ```sql
+-- version: 001
+-- mô tả: tạo bảng orders
+-- hành động: up (tạo bảng), down (xóa bảng)
+
 -- up
 CREATE TABLE IF NOT EXISTS orders (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
