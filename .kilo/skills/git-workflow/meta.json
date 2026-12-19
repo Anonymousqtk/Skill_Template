@@ -1,0 +1,13 @@
+{
+  "id": "git-workflow",
+  "name": "Git & Development Workflow",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "git",
+  "appliesTo": ["fullstack", "backend", "frontend"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": [],
+  "conflictsWith": [],
+  "tags": ["git", "branching", "commit", "pr", "code-review", "adr", "release"]
+}

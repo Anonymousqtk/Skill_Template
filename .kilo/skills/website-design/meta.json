@@ -1,0 +1,13 @@
+{
+  "id": "website-design",
+  "name": "Thiết kế Website Tối Giản, Đẹp, Chuyên nghiệp, Hiện Đại",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "design",
+  "appliesTo": ["web", "frontend"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": [],
+  "conflictsWith": [],
+  "tags": ["ui", "ux", "a11y", "performance", "responsive", "i18n"]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "api-contract-design",
+  "name": "API Contract & Design",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "api",
+  "appliesTo": ["backend", "frontend", "fullstack"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": [],
+  "conflictsWith": [],
+  "tags": ["api", "rest", "openapi", "contract", "versioning", "pagination", "errors"]
+}

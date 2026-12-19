@@ -1,0 +1,13 @@
+{
+  "id": "data-migration-postgres",
+  "name": "Dữ liệu & Migration (PostgreSQL, PITR, Backup)",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "devops",
+  "appliesTo": ["backend", "fullstack", "infra"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["microservice-react-rust-postgres", "security-best-practices"],
+  "conflictsWith": [],
+  "tags": ["postgresql", "migration", "pitr", "backup", "database", "data", "sql", "restore", "wal", "connection-pool"]
+}

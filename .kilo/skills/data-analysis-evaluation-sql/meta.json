@@ -1,0 +1,13 @@
+{
+  "id": "data-analysis-evaluation-sql",
+  "name": "Phân tích, Đánh giá Dữ liệu & Truy vấn SQL",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "devops",
+  "appliesTo": ["backend", "fullstack", "infra"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["data-migration-postgres", "security-best-practices"],
+  "conflictsWith": [],
+  "tags": ["sql", "analysis", "evaluation", "data-quality", "kpi", "aggregation", "window-functions", "query-optimization", "explain", "index"]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "monitoring-observability",
+  "name": "Monitoring & Observability (OTel, Prometheus, Grafana, Alerting)",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "devops",
+  "appliesTo": ["fullstack", "backend", "frontend", "infra"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["security-best-practices"],
+  "conflictsWith": [],
+  "tags": ["otel", "opentelemetry", "prometheus", "grafana", "observability", "monitoring", "alerting", "metrics", "traces", "logs", "slo", "sli"]
+}

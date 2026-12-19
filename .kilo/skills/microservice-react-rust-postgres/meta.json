@@ -1,0 +1,13 @@
+{
+  "id": "microservice-react-rust-postgres",
+  "name": "Microservice ReactJS + Rust + PostgreSQL",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "architecture",
+  "appliesTo": ["fullstack", "backend", "frontend"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["security-best-practices"],
+  "conflictsWith": [],
+  "tags": ["microservice", "react", "rust", "postgres", "axum", "vite", "structure"]
+}

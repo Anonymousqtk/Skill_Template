@@ -1,0 +1,13 @@
+{
+  "id": "frontend",
+  "name": "Frontend — Dạng const đa ngôn ngữ và quy ước giao diện",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "frontend",
+  "appliesTo": ["web", "frontend", "fullstack", "mobile"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["website-design"],
+  "conflictsWith": [],
+  "tags": ["frontend", "i18n", "const", "multilanguage", "ui", "react", "vue"]
+}

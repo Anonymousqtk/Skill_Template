@@ -1,0 +1,13 @@
+{
+  "id": "cicd-devops",
+  "name": "CI/CD & DevOps",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "devops",
+  "appliesTo": ["fullstack", "backend", "frontend", "infra"],
+  "lastReviewed": "2026-12-19",
+  "owner": null,
+  "dependsOn": ["security-best-practices"],
+  "conflictsWith": [],
+  "tags": ["ci", "cd", "docker", "deploy", "rollback", "pipeline"]
+}
