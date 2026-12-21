@@ -1,0 +1,13 @@
+{
+  "id": "performance-tuning",
+  "name": "Performance Tuning & Profiling",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "devops",
+  "appliesTo": ["backend", "frontend", "fullstack", "infra"],
+  "lastReviewed": "2026-12-21",
+  "owner": null,
+  "dependsOn": ["monitoring-observability", "data-analysis-evaluation-sql", "testing-qa"],
+  "conflictsWith": [],
+  "tags": ["performance", "profiling", "benchmarking", "caching", "load-testing", "latency", "throughput", "optimization"]
+}

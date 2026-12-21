@@ -27,7 +27,7 @@ Kiểm thử thủ công một lần Cho tính năng prototyping ngắn hạn m�
 ## Nguyên tắc cốt lõi
 
 1. **Tháp kiểm thử:** nhiều test đơn vị (unit) > ít test tích hợp (integration) > ít nhất test tổng thể (E2E).
-2. **Test hành vi, không test triển khai:** kiểm tra kết quả/행為, không phụ thuộc vào chi tiết bên trong.
+2. **Test hành vi, không test triển khai:** kiểm tra kết quả/hành vi, không phụ thuộc vào chi tiết bên trong.
 3. **Độc lập, tính lặp lại:** mỗi test chạy độc lập, không phụ thuộc thứ tự, không phụ thuộc dịch vụ bên ngoài thật nếu không cần.
 4. **Test cả đường thất bại:** kiểm tra lỗi, đầu vào không hợp lệ, điều kiện xa lạ, không chỉ đường hài lệch.
 5. **Coverage theo rủi ro:** không theo số liệu coverage toàn repo, mà tập trung coverage cho module rủi ro cao (auth, thanh toán, dữ liệu nhạy cảm).

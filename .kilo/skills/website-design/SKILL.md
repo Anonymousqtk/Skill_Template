@@ -1,8 +1,30 @@
 # Skill: Thiết kế Website Tối Giản, Đẹp, Chuyên nghiệp, Hiện Đại
 
+## Thông tin skill
+
+| Trường | Giá trị |
+|--------|---------|
+| ID | `website-design` |
+| Phiên bản | `1.0.0` |
+| Trạng thái | `stable` |
+| Danh mục | `design` |
+| Áp dụng cho | `web`, `frontend`, `fullstack`, `mobile` |
+| Lần review cuối | `2026-12-19` |
+| Chủ sở hữu | `—` |
+
 ## Khi nào dùng
 
 Khi thiết kế, tạo, review hoặc đánh giá website/landing page/dashboard/web app và cần bộ quy tắc về phong cách, layout, màu sắc, typography, icon, hình ảnh, responsive, accessibility và hỗ trợ đa ngôn ngữ.
+
+## Khi KHÔNG dùng
+
+- Chỉ làm API/CLI/tool không có giao diện người dùng hoặc chỉ cần một trang tài liệu cố định: dùng công cụ phù hợp, không áp dụng bộ quy tắc thiết kế web.
+- Prototype trình bày một lần, không cần truy cập/thu thập dữ liệu: có thể rút gọn, nhưng vẫn kiểm tra đọc/phản hồi và accessibility cơ bản.
+- Team đã có design system/chuẩn thiết kế mạnh hơn: dùng chuẩn đó làm nguồn chính; skill này làm bộ quy tắc tham chiếu.
+
+## Mục tiêu
+
+Tạo website/web app dễ đọc, dễ thao tác, nhất quán, chuyên nghiệp và hiện đại; tối ưu sự dụng/khoảng trắng/typography/màu/component; đảm bảo responsive, accessibility, performance và i18n/RTL mà không làm phức tạp thiết kế.
 
 ## Nguyên tắc cốt lõi
 
@@ -15,6 +37,14 @@ Khi thiết kế, tạo, review hoặc đánh giá website/landing page/dashboar
 7. **Tham khảo để lấy giải pháp, không copy nguyên mẫu:** giữ được lập luận thiết kế, không chép layout/logo/ hình ảnh.
 8. **Tối giản có chủ đích:** ít nút, ít khung, ít màu; khoảng trắng, lưới và nhịp điệu là chủ đạo. Không tối giản bằng cách cắt thông tin quan trọng.
 9. **Hiệu ứng có ngân sách:** mỗi trang 1–3 "signature moment"; hiệu ứng phải tăng hiểu biết/tỏa cảm xúc, không chặn thao tác, không làm chậm site; tôn trọng `prefers-reduced-motion`.
+
+## Quy tắc chi tiết
+
+Skill này tổ chức quy tắc theo từng lớp:
+- Màu sắc, typography, layout/grid, component, icon: các section `Hệ thống màu sắc`, `Typography: Roboto`, `Layout và grid`, `Component và trạng thái`, `Icon design`.
+- i18n/RTL, accessibility/performance, triển khai: `Đa ngôn ngữ / i18n`, `Accessibility và performance`, `Quy trình triển khai`.
+- Checklist hoàn thành: `Checklist áp dụng`.
+- Anti-patterns và mẫu CSS: `Anti-patterns`, `Mẫu nhanh`.
 
 ## Hệ thống màu sắc
 
@@ -269,7 +299,7 @@ Cấu trúc const đa ngôn ngữ và helper `t()`/`useT()` xem chi tiết tại
 6. QA: contrast, keyboard/focus, responsive, i18n/RTL, performance, consistency, nội dung. Kiểm tra effect không chặn thao tác, không gây CLS/jank, không làm LCP tệ.
 7. Iterating theo nội dung/phản hồi. Mỗi hiệu ứng phải có mục đích và "giá" dùng được; nếu không thấy cần, bỏ.
 
-## Checklist
+## Checklist áp dụng
 
 - [ ] Mục tiêu và CTA chính rõ; thông điệp tóm tắt nhanh.
 - [ ] Tối giản: 1 CTA chính, ít section/khung/màu; whitespace đủ; không cắt thông tin quan trọng.
@@ -298,7 +328,7 @@ Cấu trúc const đa ngôn ngữ và helper `t()`/`useT()` xem chi tiết tại
 - Dùng stock photo sáo rỗng (gặp gỡ, bóng đèn) khi không bối cảnh; ảnh không tối ưu.
 - Chỉ thiết kế desktop, không kiểm tra mobile/320px/zoom; bỏ qua accessibility.
 
-## Mẫu nhanh CSS
+## Mẫu nhanh
 
 ```css
 .container {
@@ -330,3 +360,15 @@ body {
   background: var(--color-bg);
 }
 ```
+
+## Lưu ý / Ghi chú
+
+- Giấy phép font/icon/ảnh phải phù hợp với quy mô dự án; không tải font/ảnh từ nguồn không rõ license.
+- Khoảng màu/độ tương phản kiểm tra cả light/dark, zoom 200%, RTL và text expansion (điển hình tiếng Việt, Đức, Thụy Điển).
+- Hiệu ứng chỉ nên thêm khi nội dung/hierarchy đã ổn; đo LCP/CLS/INP và test `prefers-reduced-motion`.
+- Rà lại khi hệ thống thiết kế, font, trình duyệt mục tiêu hoặc yêu cầu a11y thay đổi.
+
+## Tham chiếu
+
+- Skill liên quan: `frontend` (const/i18n, RTL/UI), `testing-qa` (a11y/performance test), `api-contract-design` (nếu website có API).
+- Tiêu chuẩn ngoại bộ: WCAG 2.2 AA, MDN CSS/Design, tài liệu chính thức của font/icon dùng trong dự án.

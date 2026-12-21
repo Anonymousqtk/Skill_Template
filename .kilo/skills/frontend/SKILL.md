@@ -1,4 +1,4 @@
-# Skill: Frontend — Dạng const đa ngôn ngữ và quy ước giao diện
+# Skill: Frontend — Đa ngôn ngữ const và quy ước giao diện
 
 ## Thông tin skill
 
@@ -278,7 +278,9 @@ export const messages = {
 
 - Dùng `Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat` thay vì format cứng.
 
-### 6. Kiểm tra khi review code/PR
+## Checklist áp dụng
+
+Checklist trước khi coi là hoàn thành:
 
 - [ ] Mọi text hiển thị ra người dùng đều nằm trong const/i18n, không hard-code trong component.
 - [ ] Có ít nhất 2 locale (vi, en) và mapping đầy đủ key.

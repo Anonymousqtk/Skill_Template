@@ -381,7 +381,9 @@ GROUP BY o.status;
 | Materialized VIEW | `mv_<tên_danh_mục>` | `mv_provinces` |
 | Migration file | `<số>_<mô_tạo>.sql` | `003_create_view_province.sql` |
 
-### 7. Checklist áp dụng
+## Checklist áp dụng
+
+Checklist trước khi coi là hoàn thành:
 
 - [ ] Mọi giá trị cố định (enum, trạng thái, loại, vai trò, mã lỗi…) nằm trong file const dùng chung, không hard-code.
 - [ ] Có file `index.ts` xuất tất cả const, import từ một nơi duy nhất.

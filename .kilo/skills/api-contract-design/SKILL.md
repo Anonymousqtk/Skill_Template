@@ -22,7 +22,7 @@ API nội bộ không cần công khai hợp đồng (ví dụ script nội bộ
 
 ## Mục tiêu
 
-Xây dựng API nhất quán, tự mô tả, dễ versioning, xử lý lỗi chuẩn, hỗ trợ phân trang và idempotency, giảm摩擦 giữa frontend và backend.
+Xây dựng API nhất quán, tự mô tả, dễ versioning, xử lý lỗi chuẩn, hỗ trợ phân trang và idempotency, giảm ma sát giữa frontend và backend.
 
 ## Nguyên tắc cốt lõi
 

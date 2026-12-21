@@ -1,16 +1,32 @@
 # Skill: Microservice ReactJS + Rust + PostgreSQL
 
-## Khi nào dùng / không dùng
+## Thông tin skill
+
+| Trường | Giá trị |
+|--------|---------|
+| ID | `microservice-react-rust-postgres` |
+| Phiên bản | `1.0.0` |
+| Trạng thái | `stable` |
+| Danh mục | `architecture` |
+| Áp dụng cho | `fullstack`, `backend`, `frontend`, `infra` |
+| Lần review cuối | `2026-12-19` |
+| Chủ sở hữu | `—` |
+
+## Khi nào dùng
 
 Dùng khi thiết kế, tạo, review hoặc vận hành hệ thống microservice ReactJS (Vite + TypeScript) + Rust (Axum; Actix-web nếu cần) + PostgreSQL, có API Gateway và cần cấu trúc thư mục, quy tắc code, bảo mật, testing, triển khai.
 
-Không mặc định tách microservice cho CRUD nhỏ/monolith. Bắt đầu modular monolith khi team nhỏ, deploy chung, dữ liệu gắn chặt; tách service khi có lý do rõ: domain/boundary riêng, ownership/deploy độc lập, scaling khác biệt, phụ thuộc team. Tránh shared database, shared business logic, chatty sync calls.
-
 Giả định: monorepo hoặc polyrepo; SPA React (không SSR mặc định); PostgreSQL mỗi service một schema/db; gateway là điểm vào ngoài TLS. Nếu cần SSR/GraphQL/real-time, ghi rõ ngoại lệ và đánh giá lại.
 
-Chi tiết bảo mật xem `.kilo/skills/security-best-practices/SKILL.md`; API hợp đồng xem `api-contract-design`; PostgreSQL migration/xem `data-migration-postgres`; tối ưu SQL xem `data-analysis-evaluation-sql`; observability xem `monitoring-observability`; CI/CD xem `cicd-devops`; testing xem `testing-qa`; i18n xem `frontend`. File này giữ cấu trúc stack, quy tắc code, metrics, checklist triển khai. Khi xung đột: security skill thắng cho control; file này thắng cho layout/naming stack.
+## Khi KHÔNG dùng
 
-## Nguyên tắc và mặc định
+Không mặc định tách microservice cho CRUD nhỏ/monolith. Bắt đầu modular monolith khi team nhỏ, deploy chung, dữ liệu gắn chặt; tách service khi có lý do rõ: domain/boundary riêng, ownership/deploy độc lập, scaling khác biệt, phụ thuộc team. Tránh shared database, shared business logic, chatty sync calls.
+
+## Mục tiêu
+
+Xây dựng hệ thống microservice React + Rust + PostgreSQL có boundary rõ ràng, mỗi service owns data, giao tiếp qua contract OpenAPI, bảo mật theo ASVS, observability đầy đủ, deploy/rollback độc lập và liên mạch với các skill bảo mật, contract, data migration, testing, CI/CD, observability.
+
+## Nguyên tắc cốt lõi
 
 - Boundary theo business capability/bounded context; mỗi service owns data của mình; không cross-service DB join; đồng bộ qua API, bất đồng qua event khi cần decoupling.
 - Consistency đa service: saga/outbox cho transaction; idempotency cho mutation; tránh 2PC mặc định; xử lý duplicate/out-of-order.
@@ -20,6 +36,16 @@ Chi tiết bảo mật xem `.kilo/skills/security-best-practices/SKILL.md`; API 
   - Frontend: Vite + TS + Tailwind; React stable hiện hành (khóa version); TanStack Query cho server state, Zustand/RTK cho client UI state; React Hook Form + Zod.
   - Gateway: Rust Axum nếu cần logic/routing chi tiết; NGINX/Envoy nếu chỉ TLS/routing/rate limit. Một điểm vào, không lộ service trực tiếp.
   - Cache/queue: Redis cho rate limit/session/cache khi cần; broker (NATS/RabbitMQ/Kafka) khi cần event/async; không thêm nếu chưa cần.
+
+## Quy tắc chi tiết
+
+Skill này tổ chức quy tắc theo từng lớp:
+- Cấu trúc thư mục và hợp đồng FE↔BE: `Cấu trúc thư mục chuẩn`.
+- Bảo mật: `Tiêu chuẩn bảo mật (bắt buộc)`.
+- Code metrics: `Quy tắc chỉ số mã nguồn`.
+- Rust: `Quy tắc code Rust`, `SOLID & Design Pattern (backend)`, `Quy tắc đặt tên Rust`.
+- React/TypeScript: `Quy tắc code ReactJS`, `Quy tắc đặt tên ReactJS/TypeScript`, `JSON API`.
+- Data/local/triển khai: `PostgreSQL`, `Môi trường chạy local`, `Lần thực thi`, `Checklist áp dụng`.
 
 ## Cấu trúc thư mục chuẩn
 
@@ -303,7 +329,9 @@ Dùng profile/compose cho local vs test; testcontainers/test DB riêng cho integ
 8. Chạy `docker compose` E2E; security scan/DAST/TLS/headers; backup/restore và PITR/DR nếu áp dụng; test rollback.
 9. Ghi docs/ADR/runbook, deployment/rollback plan, dependency update/SBOM; rà DoD.
 
-## Definition of done
+## Checklist áp dụng
+
+Danh sách Definition of done trước khi coi là hoàn thành:
 
 - [ ] Cấu trúc/template, dependency rule, quy ước tên file/route/DB, Cargo.lock/workspace và CI lint/format/typecheck được tuân theo.
 - [ ] Authz server-side + default deny + test negative (IDOR/tenant/role); refresh rotation/MFA nếu cần; secret không nằm trong repo/client; rotation/incident runbook.
@@ -314,8 +342,61 @@ Dùng profile/compose cho local vs test; testcontainers/test DB riêng cho integ
 - [ ] Frontend: error/loading/empty, a11y, testing, performance, i18n nếu cần; không secret/CSP/headers đúng.
 - [ ] Deploy/rollback/resource limits/DR, docs/runbook/ADR, threat model/ASVS + đánh giá N/A (lý do + compensating control) được lưu.
 
-## Bảo trì
+## Anti-patterns
 
+- Tách microservice cho CRUD/monolith chưa có lý do; shared database hoặc shared business logic giữa service.
+- Sync chatty call cho mọi hỏi nhỏ; thiếu timeout/retry/circuit breaker, hoặc retry không idempotent.
+- Sinh TypeScript/OpenAPI rồi sửa tay; bỏ contract test; contract lệch giữa FE và service.
+- Dùng H2/DB mock cho test migration/dialect; không test up/down migration; `ddl-auto=update` production.
+- Secret trong repo/image/bundle; role DB quá rộng; bỏ authz negative/IDOR/tenant test.
+- Không observability/load test; chỉ alarm khi service chết; cardinality cao (user_id/request_id).
+- Giữ service/hệ thống cũ không cleanup; drift và hai nguồn logic.
+- Trộn framework/ngôn ngữ/build tool, nhiều lockfile, không khóa version.
+
+## Mẫu nhanh
+
+```rust
+// gateway/src/routes/orders.rs
+use axum::{extract::Json, http::StatusCode};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+#[derive(Deserialize)]
+pub struct CreateOrder {
+    pub product_id: Uuid,
+    pub quantity: u32,
+}
+
+#[derive(Serialize)]
+pub struct OrderResponse {
+    pub id: Uuid,
+    pub status: String,
+}
+
+pub async fn create_order(Json(payload): Json<CreateOrder>) -> Result<Json<OrderResponse>, StatusCode> {
+    if payload.quantity == 0 {
+        return Err(StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    // Route chỉ parse/validate/gọi use case/trả response; business logic ở application layer.
+    let id = Uuid::new_v4();
+    Ok(Json(OrderResponse {
+        id,
+        status: "PENDING".to_owned(),
+    }))
+}
+```
+
+Contract OpenAPI là source of truth; contract test FE↔BE phải chạy trong CI.
+
+## Lưu ý / Ghi chú
+
+- Chi tiết bảo mật xem `.kilo/skills/security-best-practices/SKILL.md`; API hợp đồng xem `api-contract-design`; PostgreSQL migration/xem `data-migration-postgres`; tối ưu SQL xem `data-analysis-evaluation-sql`; observability xem `monitoring-observability`; CI/CD xem `cicd-devops`; testing xem `testing-qa`; i18n xem `frontend`.
 - Ghi last reviewed/owner/version; rà lại khi framework/toolchain/OWASP/ASVS/hạ tầng thay đổi.
 - Không copy config từ tutorial khi môi trường khác; test CSP/headers/upload/TLS/rollback trong staging.
 - Thuật ngữ dùng trong skill: ASVS (Application Security Verification Standard), SBOM (Software Bill of Materials), SCA/SAST/DAST (phân tích phụ thuộc/mã/DAST), OTel (OpenTelemetry), RLS (Row Level Security), DR/PITR (disaster recovery/point-in-time recovery), SLO, DLQ (dead-letter queue), saga/outbox, idempotency.
+
+## Tham chiếu
+
+- Skill liên quan: `microservice-java-spring-boot`, `migration-react-rust-to-angular-spring`, `messaging-event-driven`, `performance-tuning`, `security-best-practices`, `api-contract-design`, `data-migration-postgres`, `data-analysis-evaluation-sql`, `testing-qa`, `cicd-devops`, `monitoring-observability`, `frontend`, `website-design`, `git-workflow`.
+- Tiêu chuẩn ngoại bộ: OWASP ASVS 5.0.0, OpenAPI 3.0/3.1, RFC 7807, WCAG 2.2 AA, tài liệu chính thức Rust/Axum/React/TypeScript/PostgreSQL.

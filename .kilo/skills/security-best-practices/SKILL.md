@@ -1,14 +1,32 @@
 # Skill: Security Best Practices (OWASP Top 10:2025 + ASVS 5.0.0)
 
-## Mục tiêu
+## Thông tin skill
 
-Áp dụng kiểm soát bảo mật cho hệ thống ReactJS (Vite + TypeScript) + Rust (Axum) + PostgreSQL + microservice/API Gateway. Skill này dùng như checklist cho thiết kế, code review, CI/CD và vận hành; không thay thế penetration test hoặc chứng nhận compliance.
+| Trường | Giá trị |
+|--------|---------|
+| ID | `security-best-practices` |
+| Phiên bản | `1.0.0` |
+| Trạng thái | `stable` |
+| Danh mục | `security` |
+| Áp dụng cho | `web`, `frontend`, `backend`, `fullstack`, `infra` |
+| Lần review cuối | `2026-12-19` |
+| Chủ sở hữu | `—` |
 
 ## Khi nào dùng
 
 Khi thiết kế, triển khai, review hoặc vận hành hệ thống React/Vite/TS + Rust/Axum + PostgreSQL microservice, và cần checklist bảo mật theo OWASP Top 10:2025/ASVS 5.0.0 cho thiết kế, code review, CI/CD và kiểm thử.
 
-## Nguyên tắc gốc
+## Khi KHÔNG dùng
+
+- Chỉ chạy script local/prototype không có dữ liệu thật, không auth/network, không cần kiểm chứng bảo mật: vẫn nên làm việc an toàn, nhưng có thể bỏ checklist CI/ASVS level.
+- CTF/exercise có dữ liệu giả và môi trường cô lập: tập trung học kỹ năng, không áp dụng mức production.
+- Team đã có chương trình bảo mật/chứng nhận mạnh hơn: dùng chuẩn đó làm nguồn chính, skill này làm nền tảng/ánh xạ.
+
+## Mục tiêu
+
+Áp dụng kiểm soát bảo mật cho hệ thống ReactJS (Vite + TypeScript) + Rust (Axum) + PostgreSQL + microservice/API Gateway. Skill này dùng như checklist cho thiết kế, code review, CI/CD và vận hành; không thay thế penetration test hoặc chứng nhận compliance.
+
+## Nguyên tắc cốt lõi
 
 1. Secure by default và fail closed: request không xác thực/authorization bị từ chối trừ khi được phép rõ ràng.
 2. Least privilege: người, service, DB role, CI token chỉ có quyền cần cho nhiệm vụ.
@@ -18,6 +36,14 @@ Khi thiết kế, triển khai, review hoặc vận hành hệ thống React/Vit
 6. Zero trust: không tin network/client; xác thực và phép kiểm tra ở mỗi lần gọi, kể cả service-to-service.
 7. Không tự viết crypto/hash; dùng thư viện đã được kiểm chứng và cấu hình đúng.
 8. Secure by design: threat model và abuse case trước khi code; bảo mật là yêu cầu phi chức năng.
+
+## Quy tắc chi tiết
+
+- Ánh xạ OWASP Top 10:2025 -> kiểm soát: `Ánh xạ Top 10:2025 -> kiểm soát`.
+- Kiểm soát theo tầng (frontend, backend Rust, PostgreSQL, gateway/microservice, TLS/infra): `Theo tầng`.
+- CI/CD và kiểm thử: `Quy trình CI/CD & kiểm thử`.
+- Checklist thực hành: `Checklist áp dụng`.
+- Anti-patterns và mẫu: `Anti-patterns`, `Mẫu nhanh`.
 
 ## Chuẩn tham chiếu
 
@@ -143,10 +169,15 @@ Khi thiết kế, triển khai, review hoặc vận hành hệ thống React/Vit
 - CI: `cargo audit`, `cargo deny check`, `npm audit --audit-level=high`, `gitleaks detect`, `trivy image ...`, `syft ...` (chọn tool theo stack; gate theo severity policy).
 - Rate limit/brute force: giới hạn theo IP + account + device, backoff tăng dần, không lock vĩnh viễn (tránh DoS), CAPTCHA/MFA khi bất thường.
 
-## Lưu ý
+## Lưu ý / Ghi chú
 
 - Ánh xạ yêu cầu ASVS 5.0.0 bằng ID chính thức từ CSV/JSON; không chép báo cáo cũ khi lên 5.0.
 - Đánh giá N/A phải lý do + compensating control; không im lặng bỏ qua.
 - Cloud/serverless/managed DB thay đổi ranh giới trách nhiệm; xác định rõ ai chịu lớp nào.
 - Không copy config từ tutorial khi môi trường khác; test CSP/headers/upload/TLS trong staging.
 - Rà soát lại khi framework/dependency/hạ tầng thay đổi; bảo mật là vòng lặp, không là milestone.
+
+## Tham chiếu
+
+- Skill liên quan: `microservice-react-rust-postgres`, `microservice-java-spring-boot`, `cicd-devops`, `monitoring-observability`, `data-migration-postgres`, `api-contract-design`, `testing-qa`, `git-workflow`.
+- Tiêu chuẩn ngoại bộ: OWASP Top 10:2025, OWASP ASVS 5.0.0, OWASP Cheat Sheet Series, OAuth 2.1/OIDC, NIST SP 800-63B, RustSec/RustCrypto, CIS Benchmarks, TLS 1.2+/1.3 (xem `Chuẩn tham chiếu` chi tiết).

@@ -158,14 +158,14 @@
     },
     {
       "id": "migration-react-rust-to-angular-spring",
-      "name": "Migration ReactJS + Rust -> Angular + Spring Boot",
+      "name": "Migration ReactJS + Rust → Angular + Spring Boot",
       "version": "1.0.0",
       "status": "stable",
       "category": "architecture",
       "appliesTo": ["fullstack", "backend", "frontend", "infra"],
       "lastReviewed": "2026-12-19",
       "owner": null,
-      "dependsOn": ["security-best-practices", "api-contract-design"],
+      "dependsOn": ["security-best-practices", "api-contract-design", "microservice-react-rust-postgres"],
       "conflictsWith": [],
       "tags": ["migration", "strangler-fig", "angular", "spring-boot", "java", "rust", "react", "postgres", "parity", "contract"]
     },
@@ -181,6 +181,32 @@
       "dependsOn": ["security-best-practices", "api-contract-design"],
       "conflictsWith": [],
       "tags": ["microservice", "java", "spring-boot", "spring-cloud", "gateway", "architecture", "structure"]
+    },
+    {
+      "id": "messaging-event-driven",
+      "name": "Messaging & Event-Driven Architecture",
+      "version": "1.0.0",
+      "status": "stable",
+      "category": "architecture",
+      "appliesTo": ["backend", "fullstack", "infra"],
+      "lastReviewed": "2026-12-21",
+      "owner": null,
+      "dependsOn": ["security-best-practices", "api-contract-design", "data-migration-postgres"],
+      "conflictsWith": [],
+      "tags": ["messaging", "event-driven", "kafka", "rabbitmq", "nats", "outbox", "saga", "idempotency", "dlq", "ordering", "schema-evolution"]
+    },
+    {
+      "id": "performance-tuning",
+      "name": "Performance Tuning & Profiling",
+      "version": "1.0.0",
+      "status": "stable",
+      "category": "devops",
+      "appliesTo": ["backend", "frontend", "fullstack", "infra"],
+      "lastReviewed": "2026-12-21",
+      "owner": null,
+      "dependsOn": ["monitoring-observability", "data-analysis-evaluation-sql", "testing-qa"],
+      "conflictsWith": [],
+      "tags": ["performance", "profiling", "benchmarking", "caching", "load-testing", "latency", "throughput", "optimization"]
     }
   ]
 }

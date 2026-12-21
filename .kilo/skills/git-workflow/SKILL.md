@@ -159,7 +159,7 @@ Chọn Axum với Tokio và tower-http.
 
 - Trên Windows, giữ đường dẫn repository không chứa khoảng trắng/ký tự đặc biệt nếu toolchain Rust/Cargo cần.
 - `.gitignore` phải chặn `target/`, `node_modules/`, `.env`, secret file, artifact build.
-- Khi làm việc trong monorepo, nhánh tính năng có thể ảnh hưởng nhiều service; hãy PR từng service hoặc nhóm logic相关联.
+- Khi làm việc trong monorepo, nhánh tính năng có thể ảnh hưởng nhiều service; hãy PR từng service hoặc nhóm logic liên quan.
 
 ## Tham chiếu
 

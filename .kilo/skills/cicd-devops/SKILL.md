@@ -80,8 +80,8 @@ Xây dựng pipeline CI/CD tự động, nhanh, an toàn, có khả năng rollba
 - [ ] Image container multi-stage, non-root, có healthcheck, không chứa secret.
 - [ ] Secret không xuất hiện trong repository, logs, artifact.
 - [ ] Có quy trình rollback được tài liệu hóa và đã kiểm tra.
-- [ ] Migration DB được versioned, chạy riêng, không 파괴 dữ liệu trong cùng deploy.
-- [ ] Môi trường staging phản chiếu production đủ gần để kiểm tra trước khi déploi.
+- [ ] Migration DB được versioned, chạy riêng, không phá hủy dữ liệu trong cùng deploy.
+- [ ] Môi trường staging phản chiếu production đủ gần để kiểm tra trước khi deploy.
 
 ## Anti-patterns
 

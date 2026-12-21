@@ -128,6 +128,7 @@ Ví dụ mã / cấu hình ngắn gọn minh họa quy tắc quan trọng nhất
 4. Cập nhật `.kilo/catalog.json` thêm bản ghi skill mới.
 5. Cập nhật `.kilo/README.md` (bảng danh sách skill).
 6. Review skill theo checklist trong `_template/SKILL.md`.
+7. Chạy `node scripts/validate-skills.js` và sửa đến khi pass.
 
 ## 6. Quy tắc viết nội dung
 
@@ -138,3 +139,32 @@ Ví dụ mã / cấu hình ngắn gọn minh họa quy tắc quan trọng nhất
 - Có section "Anti-patterns" để tránh sai lầm phổ biến.
 - Có section "Checklist" để dùng làm criteria khi review code/PR.
 - Khi tiêu chuẩn tham chiếu thay đổi (OWASP, ASVS, framework...), cập nhật `version` và `lastReviewed` trong `meta.json`.
+- Không thêm section rỗng; nếu một section không áp dụng, ghi `Không áp dụng` + lý do ngắn để reviewer hiểu.
+
+## 7. Quy ước version, lastReviewed và owner
+
+- `version` dùng SemVer:
+  - `patch` (1.0.1): sửa typo, lỗi hiển thị, làm rõ câu chữ, cập nhật link.
+  - `minor` (1.1.0): thêm quy tắc/checklist/mẫu, mở rộng phạm vi áp dụng.
+  - `major` (2.0.0): bỏ/đổi quy tắc đang dùng, đổi cấu trúc bắt buộc, hoặc hạ cấp skill (`deprecated`).
+- `lastReviewed`: ngày review thực tế, không chỉ ngày viết. Rà lại mỗi 6 tháng hoặc khi framework/OWASP/ASVS/cơ sở hạ tầng thay đổi.
+- `owner`: tên/team chịu trách nhiệm; nếu chưa có để `null` và ghi trong `Lưu ý / Ghi chú`.
+- Skill mới: `1.0.0`, `lastReviewed` hôm nay, `owner` nếu có.
+- Cập nhật cùng lúc: `SKILL.md` (bảng Thông tin skill), `meta.json`, `catalog.json`, index README. Nếu chỉ sửa nội dung nhưng đã review, vẫn cập nhật `lastReviewed`.
+
+## 8. Kiểm tra trước khi đăng ký
+
+Chạy:
+
+```bash
+node scripts/validate-skills.js
+```
+
+Script phải pass trước khi commit/cập nhật `catalog.json`. Nó kiểm tra:
+- `catalog.json` khớp `meta.json` (id, name, version, status, category, appliesTo, lastReviewed, owner, dependsOn, conflictsWith, tags).
+- Mỗi skill có đủ section bắt buộc: `Thông tin skill`, `Khi nào dùng`, `Khi KHÔNG dùng`, `Mục tiêu`, `Nguyên tắc cốt lõi`, `Quy tắc chi tiết`, `Checklist áp dụng`, `Anti-patterns`, `Mẫu nhanh`, `Lưu ý / Ghi chú`, `Tham chiếu`, và các section này nằm đúng thứ tự.
+- Không có CJK/Hangul/mojibake lạ trong nội dung.
+- `dependsOn` trỏ tới skill tồn tại, không cycle, không trùng id.
+- Root `README.md` và `.kilo/README.md` liệt kê đủ skill.
+
+Nếu script fail, sửa theo lỗi trước khi đăng ký; không bỏ qua kiểm tra để "gộp PR".

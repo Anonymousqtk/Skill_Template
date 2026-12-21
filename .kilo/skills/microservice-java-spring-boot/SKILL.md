@@ -32,9 +32,17 @@ Xây dựng hệ thống microservice Java Spring Boot có boundary rõ ràng, m
 
 1. **Boundary theo business capability/bounded context:** mỗi service owns data của mình; không cross-service DB join; đồng bộ qua API, bất đồng qua event khi cần decoupling.
 2. **Consistency đa service:** saga/outbox cho transaction phân tán; idempotency cho mutation; tránh 2PC mặc định; xử lý duplicate/out-of-order.
-3. **Contract-first:** OpenAPI là source of truth cho từng service; breaking change cần version + grace period; sinh kiểu từ contract, không viết手动 trùng.
+3. **Contract-first:** OpenAPI là source of truth cho từng service; breaking change cần version + grace period; sinh kiểu từ contract, không viết tay trùng.
 4. **Deploy độc lập:** mỗi service có pipeline/Dockerfile riêng; gateway là điểm vào duy nhất TLS; không lộ service trực tiếp ra ngoài.
 5. **Không over-engineering:** dùng Spring MVC (không ép WebFlux trừ khi có yêu cầu I/O real-time/high concurrency được đo); không tách microservice khi modular monolith đủ.
+
+## Quy tắc chi tiết
+
+Skill này tổ chức quy tắc theo từng lớp:
+- Cấu trúc thư mục, quy tắc đặt tên, hợp đồng FE↔BE: `Cấu trúc thư mục chuẩn`, `Hợp đồng & kiểu dữ liệu chia sẻ FE↔BE`, `Cấu trúc chi tiết ...`, `Quy tắc đặt tên Java/Spring Boot`.
+- Bảo mật: `Tiêu chuẩn bảo mật (bắt buộc)`.
+- Metrics/code/SOLID/PostgreSQL/Frontend/local/thực thi: các section chuyên biệt ngay sau đây.
+- Checklist hoàn thành: `Checklist áp dụng` (Definition of done); anti-patterns/mẫu/ghi chú/tham chiếu ở cuối.
 
 ## Cấu trúc thư mục chuẩn
 
@@ -148,7 +156,7 @@ Build: chọn Maven hoặc Gradle, không trộn; commit wrapper; khóa dependen
 Toàn bộ kiểm soát bảo mật (OWASP Top 10:2025, ASVS 5.0.0, mã hóa, authz, secret, supply chain…) nằm tại `.kilo/skills/security-best-practices/SKILL.md`. Mức ASVS mặc định: L1 baseline, L2 cho app đăng nhập/dữ liệu cá nhân/ghi dịch vụ, L3 cho high-assurance. Không lặp lại nội dung bảo mật ở skill này.
 
 - Auth: Spring Security 6; JWT RS256/ES256 hoặc opaque + introspection; validate `iss`/`aud`/`exp`/`nbf`; `@PreAuthorize`/method security; RBAC/ABAC; default deny.
-- Nếu hash cũ là Argon2id: verify và rehash khi login hoặc force reset theo kế hoạch; không tạo lại hash yếu.
+- Nếu hash cũ là dạng yếu (MD5/SHA-1/bcrypt cost thấp): verify và rehash lên Argon2id khi login; không tạo lại hash yếu.
 - Cookie: `HttpOnly`/`Secure`/`SameSite`, CSRF; CORS chỉ origin Angular qua gateway, không `*` kèm credentials; rate limit; audit.
 - Gateway là điểm vào TLS duy nhất; không lộ service trực tiếp; service-to-service auth (mTLS hoặc token truyền qua header correlation).
 - Không secret trong repo/image/log; lấy từ secret manager ở runtime; env chỉ local/dev/overrides.
@@ -265,7 +273,9 @@ Dùng profile/compose cho local vs test; testcontainers/test DB riêng cho integ
 8. Chạy `docker compose` E2E; security scan/DAST/TLS/headers; backup/restore và PITR/DR nếu áp dụng; test rollback.
 9. Ghi docs/ADR/runbook, deployment/rollback plan, dependency update/SBOM; rà DoD.
 
-## Definition of done
+## Checklist áp dụng
+
+Danh sách Definition of done trước khi coi là hoàn thành:
 
 - [ ] Cấu trúc/template, dependency rule, quy ước tên file/route/DB, lockfile và CI lint/format/typecheck được tuân theo.
 - [ ] Authz server-side + default deny + test negative (IDOR/tenant/role); refresh rotation/MFA nếu cần; secret không nằm trong repo/client; rotation/incident runbook.
@@ -353,5 +363,5 @@ paths:
 
 ## Tham chiếu
 
-- Skill liên quan: `microservice-react-rust-postgres`, `security-best-practices`, `api-contract-design`, `data-migration-postgres`, `data-analysis-evaluation-sql`, `testing-qa`, `cicd-devops`, `monitoring-observability`, `frontend`, `website-design`, `git-workflow`, `migration-react-rust-to-angular-spring`.
+- Skill liên quan: `microservice-react-rust-postgres`, `messaging-event-driven`, `performance-tuning`, `security-best-practices`, `api-contract-design`, `data-migration-postgres`, `data-analysis-evaluation-sql`, `testing-qa`, `cicd-devops`, `monitoring-observability`, `frontend`, `website-design`, `git-workflow`, `migration-react-rust-to-angular-spring`.
 - Tiêu chuẩn ngoại bộ: OWASP ASVS 5.0.0, OpenAPI 3.0/3.1, RFC 7807, WCAG 2.2 AA, tài liệu chính thức Spring Boot/Spring Cloud/PostgreSQL (không hard-code version cụ thể trong code).

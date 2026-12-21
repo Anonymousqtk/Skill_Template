@@ -1,0 +1,13 @@
+{
+  "id": "messaging-event-driven",
+  "name": "Messaging & Event-Driven Architecture",
+  "version": "1.0.0",
+  "status": "stable",
+  "category": "architecture",
+  "appliesTo": ["backend", "fullstack", "infra"],
+  "lastReviewed": "2026-12-21",
+  "owner": null,
+  "dependsOn": ["security-best-practices", "api-contract-design", "data-migration-postgres"],
+  "conflictsWith": [],
+  "tags": ["messaging", "event-driven", "kafka", "rabbitmq", "nats", "outbox", "saga", "idempotency", "dlq", "ordering", "schema-evolution"]
+}
