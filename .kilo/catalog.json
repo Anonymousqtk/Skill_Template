@@ -146,15 +146,15 @@
     {
       "id": "backend",
       "name": "Backend — File const dùng chung và migration VIEW cho danh mục cố định",
-      "version": "1.0.0",
+      "version": "1.1.1",
       "status": "stable",
       "category": "backend",
       "appliesTo": ["backend", "fullstack", "infra"],
-      "lastReviewed": "2026-12-19",
+      "lastReviewed": "2026-12-21",
       "owner": null,
       "dependsOn": ["data-migration-postgres"],
       "conflictsWith": [],
-      "tags": ["backend", "const", "migration", "view", "postgresql", "repository", "shared-constants"]
+      "tags": ["backend", "const", "migration", "view", "postgresql", "repository", "shared-constants", "api-response", "generic-type"]
     },
     {
       "id": "migration-react-rust-to-angular-spring",

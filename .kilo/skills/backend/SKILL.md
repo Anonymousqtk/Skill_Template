@@ -5,11 +5,11 @@
 | Trường | Giá trị |
 |--------|---------|
 | ID | `backend` |
-| Phiên bản | `1.0.0` |
+| Phiên bản | `1.1.1` |
 | Trạng thái | `stable` |
 | Danh mục | `backend` |
 | Áp dụng cho | `backend`, `fullstack`, `infra` |
-| Lần review cuối | `2026-12-19` |
+| Lần review cuối | `2026-12-21` |
 | Chủ sở hữu | `—` |
 
 ## Khi nào dùng
@@ -381,6 +381,185 @@ GROUP BY o.status;
 | Materialized VIEW | `mv_<tên_danh_mục>` | `mv_provinces` |
 | Migration file | `<số>_<mô_tạo>.sql` | `003_create_view_province.sql` |
 
+### 7. API endpoint trả về kiểu generic object (generic response wrapper)
+
+Mọi API endpoint nên trả về đối tượng phản hồi có kiểu generic `ApiResponse<T>` để sau này dễ customize mã trạng thái, thông điệp, metadata và kiểu dữ liệu trả về theo từng endpoint, không bị khóa vào một cấu trúc cứng.
+
+#### 7.1 Định nghĩa kiểu generic phản hồi
+
+```ts
+// src/types/api-response.ts
+export interface ApiResponse<T> {
+  success: boolean;
+  message?: string;
+  data?: T;
+  error?: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+  meta?: {
+    page?: number;
+    pageSize?: number;
+    total?: number;
+    totalPages?: number;
+  };
+}
+
+export type PaginatedApiResponse<T> = ApiResponse<T[]> & {
+  meta: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+};
+```
+
+#### 7.2 Helper tạo phản hồi tập trung
+
+```ts
+// src/utils/response.ts
+import { ApiResponse } from "@/types/api-response";
+
+export function createResponse<T>(
+  data: T,
+  options?: { message?: string; meta?: ApiResponse<T>["meta"] }
+): ApiResponse<T> {
+  return {
+    success: true,
+    message: options?.message,
+    data,
+    meta: options?.meta,
+  };
+}
+
+export function createErrorResponse(
+  code: string,
+  message: string,
+  options?: { details?: unknown; statusCode?: number }
+) {
+  return {
+    success: false,
+    error: { code, message, details: options?.details },
+    statusCode: options?.statusCode ?? 500,
+  };
+}
+```
+
+#### 7.3 Sử dụng trong controller
+
+```ts
+// src/controllers/province.controller.ts
+import { createResponse, createErrorResponse } from "@/utils/response";
+import { ProvinceService } from "@/services/province.service";
+import { Province } from "@/types/province";
+import { ApiResponse } from "@/types/api-response";
+
+export class ProvinceController {
+  constructor(private readonly provinceService: ProvinceService) {}
+
+  async getProvinces(req, res) {
+    const provinces = await this.provinceService.getAllProvinces();
+    const response: ApiResponse<Province[]> = createResponse(provinces, {
+      message: "Lấy danh sách tỉnh thành công",
+    });
+    return res.status(200).json(response);
+  }
+
+  async getProvince(req, res) {
+    const id = Number(req.params.id);
+    const province = await this.provinceService.getProvinceById(id);
+    if (!province) {
+      const error = createErrorResponse("NOT_FOUND", "Không tìm thấy tỉnh/thành phố", {
+        statusCode: 404,
+      });
+      return res.status(error.statusCode).json(error);
+    }
+    const response: ApiResponse<Province> = createResponse(province, {
+      message: "Lấy chi tiết tỉnh thành công",
+    });
+    return res.status(200).json(response);
+  }
+}
+```
+
+#### 7.4 Lợi ích
+
+- Kiểu dữ liệu `data` được suy luận riêng cho từng endpoint qua generic `T`, không phải kiểu chung chung.
+- Dễ bổ sung `meta` (phân trang), `error` chuẩn và thông điệp tùy chỉnh sau này mà không ảnh hưởng các endpoint khác.
+- Đáp ứng yêu cầu customize phản hồi và loại dữ liệu trả về theo từng API.
+
+### 8. Mỗi endpoint có schema request và response rõ ràng
+
+Mọi endpoint phải định nghĩa rõ schema cho cả body đầu vào (request) và đối tượng trả về (response) để tự tài liệu hóa, kiểm tra kiểu và kiểm thử hợp đồng API.
+
+#### 8.1 Định nghĩa schema kèm kiểu TypeScript
+
+```ts
+// src/types/province.ts
+export interface Province {
+  id: number;
+  name: string;
+  code: string;
+  region: string;
+}
+
+// Request schema: query params cho danh sách tỉnh
+export interface ListProvincesRequest {
+  page?: number;
+  pageSize?: number;
+  region?: string;
+}
+
+// Response schema: riêng cho từng endpoint, dùng generic ApiResponse<T>
+export type ListProvincesResponse = ApiResponse<Province[]>;
+export type GetProvinceResponse = ApiResponse<Province>;
+```
+
+#### 8.2 Áp dụng schema trong controller
+
+```ts
+// src/controllers/province.controller.ts
+import { Request, Response } from "express";
+import { createResponse, createErrorResponse } from "@/utils/response";
+import { ProvinceService } from "@/services/province.service";
+import { Province, ListProvincesRequest, ListProvincesResponse, GetProvinceResponse } from "@/types/province";
+import { ApiResponse } from "@/types/api-response";
+
+export class ProvinceController {
+  constructor(private readonly provinceService: ProvinceService) {}
+
+  async getProvinces(req: Request<{}, {}, {}, ListProvincesRequest>, res: Response<ListProvincesResponse>) {
+    const { page = 1, pageSize = 20, region } = req.query;
+    const provinces = await this.provinceService.getAllProvinces({ page, pageSize, region });
+    const response: ListProvincesResponse = createResponse(provinces.data, {
+      message: "Lấy danh sách tỉnh thành công",
+      meta: provinces.meta,
+    });
+    return res.status(200).json(response);
+  }
+
+  async getProvince(req: Request<{ id: string }>, res: Response<GetProvinceResponse>) {
+    const id = Number(req.params.id);
+    const province = await this.provinceService.getProvinceById(id);
+    if (!province) {
+      const error = createErrorResponse("NOT_FOUND", "Không tìm thấy tỉnh/thành phố", { statusCode: 404 });
+      return res.status(error.statusCode).json(error);
+    }
+    const response: GetProvinceResponse = createResponse(province, { message: "Lấy chi tiết tỉnh thành công" });
+    return res.status(200).json(response);
+  }
+}
+```
+
+#### 8.3 Quy tắc
+
+- Mỗi endpoint có riêng schema request (query/params/body) và response (kiểu `data` trong `ApiResponse<T>`).
+- Không dùng `any` hoặc `object` chung chung cho request/response schema.
+- Schema response được suy luận từ generic `T`, không hard-code kiểu chung.
+- Validation body request phải tuân theo schema đã định nghĩa (ví dụ: Zod, Joi, class-validator tùy framework).
+
 ## Checklist áp dụng
 
 Checklist trước khi coi là hoàn thành:
@@ -393,6 +572,13 @@ Checklist trước khi coi là hoàn thành:
 - [ ] Tên VIEW tuân thủ quy ước `v_<tên>`.
 - [ ] Kiểu TypeScript từ const được định nghĩa (`as const` + `typeof`).
 - [ ] Không viết SQL thô trực tiếp trong service/controller.
+- [ ] Mọi API endpoint trả về đối tượng generic `ApiResponse<T>` thay vì trả về thô dữ liệu.
+- [ ] Kiểu `data` trong phản hồi được suy luận riêng theo từng endpoint (generic `T`).
+- [ ] Có hàm helper tạo response thành công và response lỗi tập trung ở một nơi (`src/utils/response.ts`).
+- [ ] Phản hồi lỗi có mã lỗi (`code`), thông điệp và status code HTTP phù hợp.
+- [ ] Mỗi endpoint có schema request (query/params/body) và response (`ApiResponse<T>`) rõ ràng, riêng biệt.
+- [ ] Không dùng `any` hoặc `object` chung chung cho request/response schema.
+- [ ] Validation body request tuân theo schema đã định nghĩa.
 
 ## Anti-patterns
 
@@ -402,6 +588,10 @@ Checklist trước khi coi là hoàn thành:
 - Tạo bảng tạm thời cho dữ liệu cố định thay vì dùng VIEW/migration.
 - Thiếu migration rollback cho VIEW.
 - Đặt tên const không nhất quán (kể cả `UPPER_SNAKE_CASE` và `camelCase` lẫn lộn).
+- Trả về thô dữ liệu từ controller (`res.json(rows)`) không bao bọc trong đối tượng phản hồi chuẩn.
+- Dùng kiểu `any` hoặc `object` chung chung cho `data` thay vì generic `T`.
+- Viết lại cấu trúc phản hồi (success/message/data) ở mỗi controller thay dùng helper tập trung.
+- Không định nghĩa schema request/response cho endpoint, dẫn đến kiểu dữ liệu không ràng buộc và khó kiểm thử.
 
 ## Mẫu nhanh
 
