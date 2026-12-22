@@ -2306,3 +2306,480 @@ hr {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* ============================================================
+   Màn hình upload — thiết kế chuyên nghiệp, gọn gàng
+   ============================================================ */
+
+.upload-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.upload-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.upload-header h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -0.02em;
+}
+
+.upload-header p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.upload-grid--result {
+  grid-template-columns: 1fr;
+}
+
+.upload-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.upload-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Dropzone nổi bật, phản hồi rõ khi kéo thả */
+.upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 260px;
+  padding: 40px 24px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background-color var(--transition-base),
+    box-shadow var(--transition-base),
+    transform var(--transition-base);
+}
+
+.upload-dropzone:hover,
+.upload-dropzone:focus-within {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.upload-dropzone.dragover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 1px var(--primary), var(--shadow-md);
+  transform: scale(0.995);
+}
+
+.upload-dropzone.has-file {
+  border-style: solid;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+
+.upload-dropzone.has-file:hover {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.upload-dropzone__icon {
+  width: 56px;
+  height: 56px;
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--primary-soft);
+  transition:
+    transform var(--transition-base),
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.upload-dropzone.dragover .upload-dropzone__icon,
+.upload-dropzone.has-file .upload-dropzone__icon {
+  transform: scale(1.08);
+}
+
+.upload-dropzone.has-file .upload-dropzone__icon {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.upload-dropzone__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.upload-dropzone__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* File preview thẩm mỹ, thông tin rõ ràng */
+.file-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  animation: uploadFadeIn var(--transition-base) ease-out;
+}
+
+@keyframes uploadFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.file-preview__thumb {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  object-fit: cover;
+  box-shadow: var(--shadow-xs);
+}
+
+.file-preview__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.file-preview__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-preview__meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.file-preview__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Tùy chọn (options) gọn, rõ mục đích */
+.upload-section {
+  padding-top: 4px;
+}
+
+.upload-section__title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Progress bar mượt, kèm tỷ lệ phần trăm */
+.upload-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: uploadFadeIn var(--transition-base) ease-out;
+}
+
+.progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-muted);
+}
+
+.progress__bar {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 300ms var(--ease);
+}
+
+.progress__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Thông báo (alert) rõ ràng, kèm icon ý nghĩa */
+.upload-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.5;
+  animation: uploadFadeIn var(--transition-base) ease-out;
+}
+
+.alert > * + * {
+  flex: 1;
+}
+
+.alert .icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  margin-top: 1px;
+}
+
+/* Nút hành động chính rõ ràng, full-width */
+.upload-submit {
+  margin-top: var(--space-2);
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.upload-submit:hover:not(:disabled) {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.upload-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Result aside — dính (sticky), tóm tắt kết quả */
+.upload-aside--result {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.compare-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.compare-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.result-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.result-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.result-summary span {
+  color: var(--muted);
+}
+
+.result-summary strong {
+  text-align: right;
+  font-weight: 600;
+}
+
+.upload-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.upload-actions .btn {
+  min-width: 130px;
+}
+
+/* Empty state — thân thiện, hướng dẫn hành động */
+.upload-aside--empty {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-height: 340px;
+  justify-content: center;
+  text-align: center;
+}
+
+.upload-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.upload-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.upload-empty__icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+.upload-empty h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.upload-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 42ch;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .upload-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .upload-aside--result {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 24px 0 48px;
+  }
+
+  .upload-header h1 {
+    font-size: 26px;
+  }
+
+  .upload-dropzone {
+    min-height: 220px;
+    padding: 32px 20px;
+  }
+
+  .file-preview {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .file-preview__thumb {
+    width: 72px;
+    height: 72px;
+  }
+
+  .file-preview__actions {
+    align-self: flex-end;
+  }
+
+  .upload-actions {
+    flex-direction: column-reverse;
+  }
+
+  .upload-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .upload-aside--empty {
+    min-height: 260px;
+  }
+
+  .result-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-preview,
+  .upload-progress,
+  .alert {
+    animation: none;
+  }
+}

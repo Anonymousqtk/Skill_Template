@@ -16,20 +16,17 @@ import { switchMap, takeWhile } from "rxjs/operators";
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, ImageCompareComponent],
   template: `
-    <div class="container">
-      <div class="page-header">
+    <div class="upload-page">
+      <header class="upload-header">
         <div>
           <h1>{{ t("image.uploadTitle") }}</h1>
           <p>{{ t("image.uploadSubtitle") }}</p>
         </div>
-      </div>
+      </header>
 
       <div class="upload-grid" [class.upload-grid--result]="!!uploaded">
-        <form class="card card-padded" [formGroup]="form" (ngSubmit)="onSubmit()">
-          <h2 class="card-title">{{ t("image.options") }}</h2>
-          <p class="card-subtitle">{{ t("image.uploadSubtitle") }}</p>
-
-          <div class="stack mt-4">
+        <form class="card card-padded upload-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+          <div class="upload-step">
             <div class="field">
               <span class="field-label">{{ t("image.chooseFile") }}</span>
               <input
@@ -40,15 +37,16 @@ import { switchMap, takeWhile } from "rxjs/operators";
                 (change)="onFileSelected($event)"
               />
               <label
-                class="dropzone"
+                class="dropzone upload-dropzone"
                 [class.dragover]="dragActive"
+                [class.has-file]="!!selectedFile"
                 for="file-input"
                 (dragover)="onDragOver($event)"
                 (dragleave)="onDragLeave($event)"
                 (drop)="onDrop($event)"
               >
                 <svg
-                  class="dropzone__icon"
+                  class="dropzone__icon upload-dropzone__icon"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -59,8 +57,10 @@ import { switchMap, takeWhile } from "rxjs/operators";
                 >
                   <path d="M12 16V4M8 8l4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
                 </svg>
-                <p class="dropzone__title">{{ t("image.dropTitle") }}</p>
-                <p class="dropzone__hint">{{ t("image.dropSubtitle") }}</p>
+                <p class="dropzone__title upload-dropzone__title">
+                  {{ dragActive ? t("image.releaseTitle") : t("image.dropTitle") }}
+                </p>
+                <p class="dropzone__hint upload-dropzone__hint">{{ t("image.dropSubtitle") }}</p>
               </label>
               <span class="field-hint">{{ t("image.fileHint") }}</span>
               <span class="field-error" role="alert" *ngIf="fileError">{{ fileError }}</span>
@@ -85,20 +85,22 @@ import { switchMap, takeWhile } from "rxjs/operators";
                   {{ orientationAnalysis.source }} ({{ orientationAnalysis.confidence }})
                 </p>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" (click)="clearFile()">
-                {{ t("common.remove") }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm"
-                (click)="rotateManual(90)"
-              >
-                ⟲ 90°
-              </button>
+              <div class="file-preview__actions">
+                <button type="button" class="btn btn-ghost btn-sm" (click)="clearFile()">
+                  {{ t("common.remove") }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="rotateManual(90)"
+                >
+                  ⟲ 90°
+                </button>
+              </div>
             </div>
 
-            <div class="form-section">
-              <h3 class="form-section__title">{{ t("image.options") }}</h3>
+            <div class="upload-section">
+              <h3 class="upload-section__title">{{ t("image.options") }}</h3>
 
               <div class="field">
                 <label class="field-label" for="watermark">{{ t("image.watermark") }}</label>
@@ -138,33 +140,41 @@ import { switchMap, takeWhile } from "rxjs/operators";
               <p class="field-hint">{{ t("image.exifHint") }}</p>
             </div>
 
-            <div
-              class="progress"
-              role="progressbar"
-              aria-label="{{ t('image.uploading') }}"
-              [attr.aria-valuenow]="progress"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              *ngIf="loading"
-            >
-              <div class="progress__bar" [style.width.%]="progress"></div>
+            <div class="upload-progress" *ngIf="loading || progress > 0">
+              <div
+                class="progress"
+                role="progressbar"
+                aria-label="{{ t('image.uploading') }}"
+                [attr.aria-valuenow]="progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div class="progress__bar" [style.width.%]="progress"></div>
+              </div>
+              <div class="progress__meta">
+                <span>{{ t("image.uploading") }}</span>
+                <strong>{{ progress }}%</strong>
+              </div>
             </div>
-            <p class="progress__meta" *ngIf="loading">
-              {{ t("image.uploading") }} {{ progress }}%
-            </p>
 
-            <div class="alert alert-error" role="alert" *ngIf="error">{{ error }}</div>
-            <div
-              class="alert alert-success"
-              role="status"
-              *ngIf="success && !uploaded"
-            >
-              {{ t("image.uploadSuccess") }}
+            <div class="upload-alerts">
+              <div class="alert alert-error" role="alert" *ngIf="error">
+                <span class="icon" aria-hidden="true">⚠</span>
+                {{ error }}
+              </div>
+              <div
+                class="alert alert-success"
+                role="status"
+                *ngIf="success && !uploaded"
+              >
+                <span class="icon" aria-hidden="true">✓</span>
+                {{ t("image.uploadSuccess") }}
+              </div>
             </div>
 
             <button
               type="submit"
-              class="btn btn-primary btn-block"
+              class="btn btn-primary btn-block upload-submit"
               [disabled]="loading || !selectedFile"
             >
               <span class="spinner" *ngIf="loading" aria-hidden="true"></span>
@@ -173,8 +183,8 @@ import { switchMap, takeWhile } from "rxjs/operators";
           </div>
         </form>
 
-        <ng-container *ngIf="uploaded as result; else placeholder">
-          <aside class="card card-padded upload-aside" aria-live="polite">
+        <ng-container *ngIf="uploaded as result; else emptyPlaceholder">
+          <aside class="card card-padded upload-aside upload-aside--result" aria-live="polite">
             <h2 class="card-title">{{ t("image.result") }}</h2>
 
             <div class="compare-meta">
@@ -210,7 +220,7 @@ import { switchMap, takeWhile } from "rxjs/operators";
               </div>
             </div>
 
-            <div class="actions">
+            <div class="upload-actions">
               <button type="button" class="btn btn-secondary" (click)="reset()">
                 {{ t("image.uploadAnother") }}
               </button>
@@ -221,10 +231,24 @@ import { switchMap, takeWhile } from "rxjs/operators";
           </aside>
         </ng-container>
 
-        <ng-template #placeholder>
+        <ng-template #emptyPlaceholder>
           <aside class="card card-padded upload-aside upload-aside--empty">
-            <h2 class="card-title">{{ t("image.result") }}</h2>
-            <p class="text-muted">{{ t("image.resultHint") }}</p>
+            <div class="upload-empty">
+              <div class="upload-empty__icon" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                </svg>
+              </div>
+              <h3>{{ t("image.result") }}</h3>
+              <p>{{ t("image.resultHint") }}</p>
+            </div>
           </aside>
         </ng-template>
       </div>

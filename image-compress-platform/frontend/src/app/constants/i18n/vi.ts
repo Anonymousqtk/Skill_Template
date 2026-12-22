@@ -81,6 +81,7 @@ export default {
     deleteConfirm: "Bạn chắc chắn muốn xóa ảnh này?",
     deleted: "Đã xóa ảnh",
     dropTitle: "Kéo thả ảnh vào đây",
+    releaseTitle: "Thả để tải lên",
     dropSubtitle: "Hoặc chọn file từ máy tính",
     fileHint: "Hỗ trợ JPG, PNG, WebP. Tối đa 10 MB.",
     options: "Tuỳ chọn",

@@ -81,6 +81,7 @@ export default {
     deleteConfirm: "Are you sure you want to delete this image?",
     deleted: "Image deleted",
     dropTitle: "Drag and drop your image here",
+    releaseTitle: "Release to upload",
     dropSubtitle: "Or choose a file from your computer",
     fileHint: "JPG, PNG, WebP supported. Max 10 MB.",
     options: "Options",
