@@ -43,6 +43,10 @@ public class VipsImageCompressor {
     }
 
     public byte[] compressWebp(BufferedImage source, float quality) throws IOException, InterruptedException {
+        return compressWebp(source, quality, false);
+    }
+
+    public byte[] compressWebp(BufferedImage source, float quality, boolean lossless) throws IOException, InterruptedException {
         if (!isAvailable()) {
             throw new IllegalStateException("libvips không khả dụng");
         }
@@ -52,7 +56,6 @@ public class VipsImageCompressor {
         Path output = tmpDir.resolve("output.webp");
 
         try {
-            // Ghi ảnh tạm ra PNG lossless
             ImageIO.write(source, "PNG", input.toFile());
 
             List<String> cmd = new ArrayList<>();
@@ -62,7 +65,7 @@ public class VipsImageCompressor {
             cmd.add(output.toString());
             cmd.add("-Q");
             cmd.add(String.valueOf(Math.round(quality * 100)));
-            cmd.add("--lossless=false");
+            cmd.add("--lossless=" + (lossless ? "true" : "false"));
 
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.redirectErrorStream(true);

@@ -55,6 +55,9 @@ public class ImageService {
     private final ImageJobRepository imageJobRepository;
     private final ObjectStorageService objectStorageService;
     private final VipsImageCompressor vipsImageCompressor;
+    private final OxipngCompressor oxipngCompressor;
+    private final JpegxlCompressor jpegxlCompressor;
+    private final JpegtranCompressor jpegtranCompressor;
     private final ImageCompressJobProcessor jobProcessor;
     @Value("${image.storage-path:./uploads}")
     private String storagePath;
@@ -82,6 +85,22 @@ public class ImageService {
     private boolean progressiveJpeg;
     @Value("${image.lossless-webp:false}")
     private boolean losslessWebp;
+    @Value("${image.lossless-avif:false}")
+    private boolean losslessAvif;
+    @Value("${image.lossless-png:false}")
+    private boolean losslessPng;
+    @Value("${image.jpegxl-enabled:false}")
+    private boolean jpegxlEnabled;
+    @Value("${image.jpegxl-command:cjxl}")
+    private String jpegxlCommand;
+    @Value("${image.oxipng-enabled:false}")
+    private boolean oxipngEnabled;
+    @Value("${image.oxipng-command:oxipng}")
+    private String oxipngCommand;
+    @Value("${image.jpegtran-enabled:false}")
+    private boolean jpegtranEnabled;
+    @Value("${image.jpegtran-command:jpegtran}")
+    private String jpegtranCommand;
     @Value("${image.preserve-original:true}")
     private boolean preserveOriginal;
 
@@ -366,13 +385,17 @@ public class ImageService {
             }
 
             double score = 0;
-            try (var input = new ByteArrayInputStream(bytes)) {
-                BufferedImage decoded = ImageIO.read(input);
-                if (decoded != null) {
-                    score = ImageQuality.ssim(source, decoded);
+            if (candidate.lossless()) {
+                score = 1.0;
+            } else {
+                try (var input = new ByteArrayInputStream(bytes)) {
+                    BufferedImage decoded = ImageIO.read(input);
+                    if (decoded != null) {
+                        score = ImageQuality.ssim(source, decoded);
+                    }
+                } catch (Exception e) {
+                    log.warn("Không thể đánh giá chất lượng ảnh {}: {}", candidate.format(), e.getMessage());
                 }
-            } catch (Exception e) {
-                log.warn("Không thể đánh giá chất lượng ảnh {}: {}", candidate.format(), e.getMessage());
             }
 
             CompressionResult result = new CompressionResult(candidate.format(), candidate.quality(), bytes, score);
@@ -399,6 +422,9 @@ public class ImageService {
             case "AVIF" -> {
                 if (avif) {
                     candidates.add(new Candidate("AVIF", avifQuality, false));
+                    if (losslessAvif) {
+                        candidates.add(new Candidate("AVIF", 1.0f, true));
+                    }
                 }
                 if (webp) {
                     candidates.add(new Candidate("WEBP", webpQuality, false));
@@ -414,6 +440,9 @@ public class ImageService {
                     candidates.add(new Candidate("WEBP", webpQuality, false));
                     candidates.add(new Candidate("WEBP", clamp(webpQuality - 0.05f), false));
                     candidates.add(new Candidate("WEBP", clamp(webpQuality - 0.10f), false));
+                    if (losslessWebp) {
+                        candidates.add(new Candidate("WEBP", 1.0f, true));
+                    }
                 }
                 if (jpeg) {
                     candidates.add(new Candidate("JPEG", jpegQuality, false));
@@ -421,21 +450,29 @@ public class ImageService {
             }
             case "JPEG" -> {
                 candidates.add(new Candidate("JPEG", jpegQuality, false));
+                if (jpegtranEnabled) {
+                    candidates.add(new Candidate("JPEG", 1.0f, true));
+                }
             }
             default -> {
                 if (webp) {
                     candidates.add(new Candidate("WEBP", webpQuality, false));
                     candidates.add(new Candidate("WEBP", clamp(webpQuality - 0.05f), false));
                     candidates.add(new Candidate("WEBP", clamp(webpQuality - 0.10f), false));
+                    if (losslessWebp) {
+                        candidates.add(new Candidate("WEBP", 1.0f, true));
+                    }
                 }
                 if (jpeg) {
                     candidates.add(new Candidate("JPEG", jpegQuality, false));
                 }
+                if (jpegxlEnabled) {
+                    candidates.add(new Candidate("JXL", 1.0f, true));
+                }
+                if (losslessPng && oxipngEnabled) {
+                    candidates.add(new Candidate("PNG", 1.0f, true));
+                }
             }
-        }
-
-        if (losslessWebp && webp) {
-            candidates.add(new Candidate("WEBP", 1.0f, true));
         }
 
         return candidates;
@@ -453,6 +490,8 @@ public class ImageService {
         return switch (formatName.toUpperCase()) {
             case "AVIF" -> "avif";
             case "WEBP" -> "webp";
+            case "JXL" -> "jxl";
+            case "PNG" -> "png";
             default -> "jpg";
         };
     }
@@ -464,6 +503,8 @@ public class ImageService {
         return switch (format.toUpperCase()) {
             case "AVIF" -> "image/avif";
             case "WEBP" -> "image/webp";
+            case "JXL" -> "image/jxl";
+            case "PNG" -> "image/png";
             default -> "image/jpeg";
         };
     }
@@ -473,6 +514,7 @@ public class ImageService {
             case "png" -> "image/png";
             case "webp" -> "image/webp";
             case "avif" -> "image/avif";
+            case "jxl" -> "image/jxl";
             case "gif" -> "image/gif";
             case "bmp" -> "image/bmp";
             default -> "image/jpeg";
@@ -551,9 +593,58 @@ public class ImageService {
     }
 
     private byte[] encodeImage(BufferedImage image, String formatName, float quality, boolean lossless) throws IOException {
+        // Lossless WebP qua libvips (nếu có)
+        if ("WEBP".equalsIgnoreCase(formatName) && lossless && vipsImageCompressor.isAvailable()) {
+            try {
+                return vipsImageCompressor.compressWebp(image, quality, true);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("libvips bị gián đoạn: " + e.getMessage(), e);
+            } catch (Exception e) {
+                log.warn("libvips nén WebP lossless thất bại, fallback Java2D: {}", e.getMessage());
+            }
+        }
+
+        // Lossless PNG qua oxipng
+        if ("PNG".equalsIgnoreCase(formatName) && lossless && oxipngCompressor.isAvailable()) {
+            try {
+                return oxipngCompressor.compressPngLossless(image);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("oxipng bị gián đoạn: " + e.getMessage(), e);
+            } catch (Exception e) {
+                log.warn("oxipng nén PNG lossless thất bại: {}", e.getMessage());
+            }
+        }
+
+        // Lossless JPEG XL qua cjxl
+        if ("JXL".equalsIgnoreCase(formatName) && jpegxlCompressor.isAvailable()) {
+            try {
+                return jpegxlCompressor.compressJxlLossless(image);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("cjxl bị gián đoạn: " + e.getMessage(), e);
+            } catch (Exception e) {
+                log.warn("cjxl nén JXL lossless thất bại: {}", e.getMessage());
+            }
+        }
+
+        // Lossless JPEG qua jpegtran
+        if ("JPEG".equalsIgnoreCase(formatName) && lossless && jpegtranCompressor.isAvailable()) {
+            try {
+                return jpegtranCompressor.compressJpegLossless(image);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("jpegtran bị gián đoạn: " + e.getMessage(), e);
+            } catch (Exception e) {
+                log.warn("jpegtran nén JPEG lossless thất bại: {}", e.getMessage());
+            }
+        }
+
+        // Lossy WebP qua libvips (nếu có)
         if ("WEBP".equalsIgnoreCase(formatName) && !lossless && vipsImageCompressor.isAvailable()) {
             try {
-                return vipsImageCompressor.compressWebp(image, quality);
+                return vipsImageCompressor.compressWebp(image, quality, false);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new IOException("libvips bị gián đoạn: " + e.getMessage(), e);

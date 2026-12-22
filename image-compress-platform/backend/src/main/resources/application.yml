@@ -51,6 +51,14 @@ image:
   resize-method: ${IMAGE_RESIZE_METHOD:QUALITY}
   progressive-jpeg: ${IMAGE_PROGRESSIVE_JPEG:true}
   lossless-webp: ${IMAGE_LOSSLESS_WEBP:false}
+  lossless-avif: ${IMAGE_LOSSLESS_AVIF:false}
+  lossless-png: ${IMAGE_LOSSLESS_PNG:false}
+  jpegxl-enabled: ${IMAGE_JPEGXL_ENABLED:false}
+  jpegxl-command: ${IMAGE_JPEGXL_COMMAND:cjxl}
+  oxipng-enabled: ${IMAGE_OXIPNG_ENABLED:false}
+  oxipng-command: ${IMAGE_OXIPNG_COMMAND:oxipng}
+  jpegtran-enabled: ${IMAGE_JPEGTRAN_ENABLED:false}
+  jpegtran-command: ${IMAGE_JPEGTRAN_COMMAND:jpegtran}
   preserve-original: ${IMAGE_PRESERVE_ORIGINAL:true}
   storage-type: ${IMAGE_STORAGE_TYPE:local} # local | minio
   bucket: ${IMAGE_BUCKET:imagecompress}
