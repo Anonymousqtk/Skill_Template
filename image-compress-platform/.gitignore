@@ -1,0 +1,33 @@
+# Build outputs
+backend/target/
+frontend/dist/
+frontend/node_modules/
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.DS_Thumbs
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Cache
+.cache/
+
+# Env / secrets
+.env
+*.local.env
+**/secrets/**
+**/application-secret*.yml
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/

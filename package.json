@@ -1,0 +1,15 @@
+{
+  "name": "skill",
+  "version": "1.0.0",
+  "description": "Kho chứa các skill file (quy tắc thiết kế, bảo mật, cấu trúc dự án, CI/CD, kiểm thử, API, Git) dùng cho Kilo Agent Manager.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3"
+  }
+}
