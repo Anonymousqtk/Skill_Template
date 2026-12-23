@@ -2,7 +2,7 @@ spring:
   application:
     name: image-compress-backend
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/imagecompress}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/imagecompress}
     username: ${SPRING_DATASOURCE_USERNAME:imagecompress}
     password: ${SPRING_DATASOURCE_PASSWORD:change_me}
     driver-class-name: org.postgresql.Driver
